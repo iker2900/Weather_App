@@ -1,0 +1,16 @@
+{
+  "SEARCH_PLACEHOLDER": "Buscar ciudad...",
+  "CURRENT_LOCATION": "Mi Ubicación",
+  "FEELS_LIKE": "Sensación",
+  "HUMIDITY": "Humedad",
+  "WIND": "Viento",
+  "UV_INDEX": "Índice UV",
+  "VISIBILITY": "Visibilidad",
+  "PRESSURE": "Presión",
+  "SUNRISE": "Amanecer",
+  "SUNSET": "Atardecer",
+  "TODAY": "Hoy",
+  "NEXT_DAYS": "Próximos 5 Días",
+  "ERROR_LOCATION": "No se pudo obtener la ubicación",
+  "ERROR_CITY": "Ciudad no encontrada"
+}

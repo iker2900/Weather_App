@@ -1,0 +1,16 @@
+{
+  "SEARCH_PLACEHOLDER": "Search city...",
+  "CURRENT_LOCATION": "My Location",
+  "FEELS_LIKE": "Feels like",
+  "HUMIDITY": "Humidity",
+  "WIND": "Wind",
+  "UV_INDEX": "UV Index",
+  "VISIBILITY": "Visibility",
+  "PRESSURE": "Pressure",
+  "SUNRISE": "Sunrise",
+  "SUNSET": "Sunset",
+  "TODAY": "Today",
+  "NEXT_DAYS": "Next 5 Days",
+  "ERROR_LOCATION": "Could not get location",
+  "ERROR_CITY": "City not found"
+}
