@@ -1,20 +1,32 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>
-      Blank
-    </ion-title>
+<ion-header class="ion-no-border">
+  <ion-toolbar class="transparent-toolbar">
+    <ion-title mode="ios">Weather App</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="getCurrentLocation()">
+        <ion-icon slot="icon-only" name="navigate-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="toggleLanguage()">
+        <ion-icon slot="icon-only" name="language-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Blank</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="weather-background">
+  <div class="content-wrapper">
+    <div class="search-section">
+      <app-search-bar (search)="onSearch($event)"></app-search-bar>
+    </div>
 
-  <div id="container">
-    <strong>Ready to create an app?</strong>
-    <p>Start with Ionic <a target="_blank" rel="noopener noreferrer" href="https://ionicframework.com/docs/components">UI Components</a></p>
+    <div class="data-section" *ngIf="currentWeather">
+      <app-current-weather [data]="currentWeather"></app-current-weather>
+
+      <app-forecast [forecastList]="forecastList"></app-forecast>
+    </div>
+
+    <div class="empty-state" *ngIf="!currentWeather">
+      <ion-spinner name="crescent" color="light"></ion-spinner>
+      <p>{{ 'Obteniendo datos...' | translate }}</p>
+    </div>
   </div>
 </ion-content>
