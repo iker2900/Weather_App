@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { WeatherResponse } from 'src/app/models/weather.interface';
-import { WeatherIconComponent } from '../../../atoms/weather-icon/weather-icon.component';
+import { WeatherIconComponent } from '../../atoms/weather-icon/weather-icon.component';
 
 @Component({
   selector: 'app-current-weather',

@@ -1,14 +1,19 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { IonicModule } from '@ionic/angular';
+import { FormsModule } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { SharedModule } from '../components/shared.module';
 import { WeatherService } from '../services/weather.service';
 import { ForecastList, WeatherResponse } from '../models/weather.interface';
-import { TranslateService } from '@ngx-translate/core';
 import { LoadingController, ToastController } from '@ionic/angular';
-import { Geolocation } from '@capacitor/geolocation'; // Ideally usage for native, but simplified for web fallback
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
+  standalone: true,
+  imports: [CommonModule, IonicModule, FormsModule, TranslateModule, SharedModule]
 })
 export class HomePage {
 

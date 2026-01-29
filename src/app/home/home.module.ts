@@ -13,8 +13,8 @@ import { SharedModule } from '../components/shared.module';
     FormsModule,
     IonicModule,
     HomePageRoutingModule,
-    SharedModule
+    SharedModule,
+    HomePage
   ],
-  declarations: [HomePage]
 })
 export class HomePageModule {}
