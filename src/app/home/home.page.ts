@@ -7,6 +7,8 @@ import { SharedModule } from '../components/shared.module';
 import { WeatherService } from '../services/weather.service';
 import { ForecastList, WeatherResponse } from '../models/weather.interface';
 import { LoadingController, ToastController } from '@ionic/angular';
+import { forkJoin, Observable, Subscription } from 'rxjs';
+import { tap, finalize } from 'rxjs/operators';
 
 @Component({
   selector: 'app-home',
@@ -22,6 +24,8 @@ export class HomePage {
   
   loading: boolean = false;
   bgImage: string = 'assets/bg-default.jpg'; // We can make this dynamic later
+  
+  private searchSub: Subscription | null = null;
 
   constructor(
     private weatherService: WeatherService,
@@ -45,14 +49,26 @@ export class HomePage {
   async onSearch(city: string) {
     if (!city) return;
     
+    // Cancel previous search if active
+    if (this.searchSub) {
+      this.searchSub.unsubscribe();
+    }
+
     const loading = await this.loadingCtrl.create({ message: 'Buscando...' });
     await loading.present();
 
-    this.weatherService.getCityCoordinates(city).subscribe({
+    this.searchSub = this.weatherService.getCityCoordinates(city).subscribe({
       next: (locations) => {
         if (locations && locations.length > 0) {
           const { lat, lon } = locations[0];
-          this.fetchWeatherData(lat, lon);
+          this.fetchWeatherData(lat, lon)
+            .pipe(finalize(() => loading.dismiss()))
+            .subscribe({
+              error: (err) => {
+                console.error(err);
+                this.showToast('Error al obtener datos del tiempo');
+              }
+            });
         } else {
           loading.dismiss();
           this.showToast('Ciudad no encontrada');
@@ -71,14 +87,21 @@ export class HomePage {
     await loading.present();
 
     try {
-      // Use browser geolocation API for simplicity in PWA/Web context
-      // Or Capacitor Geolocation
-      const position = await  new Promise<GeolocationPosition>((resolve, reject) => {
+      const position = await new Promise<GeolocationPosition>((resolve, reject) => {
          navigator.geolocation.getCurrentPosition(resolve, reject);
       });
 
       if (position) {
-         this.fetchWeatherData(position.coords.latitude, position.coords.longitude);
+         this.fetchWeatherData(position.coords.latitude, position.coords.longitude)
+           .pipe(finalize(() => loading.dismiss()))
+           .subscribe({
+             error: (err) => {
+                console.error(err);
+                this.showToast('Error al obtener datos del tiempo');
+             }
+           });
+      } else {
+        loading.dismiss();
       }
     } catch (e) {
       console.error(e);
@@ -87,29 +110,19 @@ export class HomePage {
     }
   }
 
-  fetchWeatherData(lat: number, lon: number) {
-    // ForkJoin could be used here but sequential is fine for flow control
-    this.weatherService.getCurrentWeather(lat, lon).subscribe({
-      next: (res) => {
-        this.currentWeather = res;
-        this.updateBackground(res.weather[0].main);
-      },
-      error: (err) => {
-        console.error(err);
-        this.loadingCtrl.dismiss(); // dismiss in case it was loading
-      }
-    });
-
-    this.weatherService.getForecast(lat, lon).subscribe({
-      next: (res) => {
-        this.forecastList = res.list;
-        this.loadingCtrl.dismiss();
-      },
-      error: (err) => {
-        console.error(err);
-        this.loadingCtrl.dismiss();
-      }
-    });
+  fetchWeatherData(lat: number, lon: number): Observable<any> {
+    return forkJoin({
+      current: this.weatherService.getCurrentWeather(lat, lon),
+      forecast: this.weatherService.getForecast(lat, lon)
+    }).pipe(
+      tap({
+        next: (res: any) => {
+          this.currentWeather = res.current;
+          this.forecastList = res.forecast.list;
+          this.updateBackground(res.current.weather[0].main);
+        }
+      })
+    );
   }
 
   async showToast(msg: string) {
